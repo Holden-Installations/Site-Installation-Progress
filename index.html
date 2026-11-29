@@ -2708,6 +2708,16 @@
             required: false,
             label: "Comments this week",
           },
+          // Date column stamped with the date and time whenever this person saves the task
+          // (a new Actual % or a comment). n8n's Friday reminder reads it. Optional: boards
+          // without it still work, they just aren't stamped.
+          actualStamp: {
+            id: "5103953529__date_mm9j2wh8",
+            title: "Actual % Timestamp",
+            types: ["date"],
+            required: false,
+            label: "Actual % Timestamp",
+          },
         },
         commentMaxLength: 500, // longest single comment a supervisor can type
         commentColumnLimit: 2000, // most text the Comments this week column will hold (monday's long text limit)
@@ -2725,7 +2735,7 @@
       };
 
       /* ===================================================================== */
-      window.APP_VERSION = "2026-11-20g";
+      window.APP_VERSION = "2026-11-29a";
       if (!window.mondaySdk) {
         step("monday SDK missing");
         throw new Error("monday SDK did not load");
@@ -5809,6 +5819,16 @@
                   );
                 vals[bc.cols.comments.id] = { text: after };
                 newComments[id] = after;
+              }
+              if (
+                bc.cols.actualStamp &&
+                (mine[id] !== undefined || notes[id] !== undefined)
+              ) {
+                var nowIso = new Date().toISOString();
+                vals[bc.cols.actualStamp.id] = {
+                  date: nowIso.slice(0, 10),
+                  time: nowIso.slice(11, 19),
+                };
               }
               if (Object.keys(vals).length)
                 writes.push({ board: bc.id, item: id, vals: vals });
