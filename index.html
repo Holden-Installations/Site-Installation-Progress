@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script src="./js/monitoring.js" data-app="Site Installation Progress" data-feature="My week"></script>
     <script>
       /* Load diary: kept on this device so a later successful load can show what happened on failed ones */
       (function () {
@@ -2741,6 +2742,15 @@
         throw new Error("monday SDK did not load");
       }
       var monday = window.mondaySdk();
+      // Error monitoring lives in js/monitoring.js (loaded first in the page head).
+      // If that file ever fails to load, these do-nothing stand-ins keep the app working.
+      var AM = window.AppMonitoring || {
+        attach: function () {},
+        reportApiFailure: function (e) { return e; },
+        reportLoadFailure: function () {},
+        report: function () {},
+      };
+      AM.attach(monday);
       step("Connecting to monday…");
       if (CONFIG.apiVersion) monday.setApiVersion(CONFIG.apiVersion);
 
@@ -3081,6 +3091,9 @@
               );
             if (res && res.error_message) throw new Error(res.error_message);
             return res.data;
+          })
+          .catch(function (err) {
+            throw AM.reportApiFailure(err); // reports once and flags the error so showFatal doesn't repeat it
           });
       }
       function validContext(c) {
@@ -6250,8 +6263,11 @@
                 (err.noBoards && "no boards connected"))) ||
               err),
         );
-        if (!(err && (err.setup || err.noBoards)))
+        if (!(err && (err.setup || err.noBoards))) {
+          // NO_MONDAY recovers by itself (the app reloads once), so it is not reported
+          if (!(err && err.message === "NO_MONDAY")) AM.reportLoadFailure(err, "App stopped");
           showDiag("Stopped with a problem.");
+        }
         if (err && err.setup) {
           S.fatal =
             headerHTML() +
