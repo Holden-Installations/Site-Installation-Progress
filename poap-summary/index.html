@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script src="../js/monitoring.js" data-app="Site Installation Progress" data-feature="POAP Summary"></script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Site installation</title>
@@ -1223,6 +1224,15 @@
       }
 
       var monday = window.mondaySdk();
+      // Error monitoring lives in js/monitoring.js (loaded first in the page head).
+      // If that file ever fails to load, these do-nothing stand-ins keep the page working.
+      var AM = window.AppMonitoring || {
+        attach: function () {},
+        reportApiFailure: function (e) { return e; },
+        reportLoadFailure: function () {},
+        report: function () {},
+      };
+      AM.attach(monday);
       function norm(s) {
         return String(s || "")
           .toLowerCase()
@@ -1255,6 +1265,9 @@
               );
             if (res.error_message) throw new Error(res.error_message);
             return res.data;
+          })
+          .catch(function (err) {
+            throw AM.reportApiFailure(err); // reports once and flags the error so later handlers don't repeat it
           });
       }
       function applyTheme(t) {
@@ -2228,6 +2241,7 @@
           ids.map(function (id) {
             return loadProject(id).catch(function (e) {
               console.error("[Site Installation] Load failed", id, e);
+              AM.reportLoadFailure(e, "Couldn't load live progress"); // API failures were already reported
 
               return {
                 name: "Board " + id,
