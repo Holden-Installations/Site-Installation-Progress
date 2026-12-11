@@ -39,7 +39,7 @@ Columns are found by title. Tasks are the lowest rows under an Install / Install
 
 ## monday.com API version
 
-All monday.com calls use API version **2026-07**, the same as the n8n workflows (handover document, Section 9.1).
+All monday.com calls use API version **2026-07**.
 Each part creates its own SDK connection, so the version is set in three places:
 
 | Part | Where |
