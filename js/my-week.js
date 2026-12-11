@@ -75,7 +75,7 @@ var CONFIG = {
     working: "Working on it",
     done: "Done",
   },
-  apiVersion: null, // null = monday's current default
+  apiVersion: "2026-07", // fixed to match the n8n workflows (handover doc Section 9.1)
   testToday: null, // e.g. '2026-10-15' to pretend it's another day while testing
   showSetupCheck: false, // true = show the "Board setup check" panel at the bottom (for testing new boards)
 };
